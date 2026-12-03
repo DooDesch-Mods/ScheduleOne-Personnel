@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.8.3] - 2026-12-04
+
+### Fixed
+
+- The game no longer crashes now and then when a custom NPC texts you for the first time or you open their chat.
+
 ## [2.8.2] - 2026-11-23
 
 ### Fixed
