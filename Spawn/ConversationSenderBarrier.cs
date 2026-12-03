@@ -33,9 +33,12 @@ namespace Personnel.Spawn
             if (!_preparedLogged)
             {
                 _preparedLogged = true;
-                Core.Log?.Msg(fixedInS1Api
+                string line = fixedInS1Api
                     ? "Conversation sender barrier: the loaded S1API writes contacts with the write barrier; patch not applied."
-                    : "Conversation sender barrier: patching S1API NPC.RefreshMessagingIcons (S1API#427).");
+                    : "Conversation sender barrier: patching S1API NPC.RefreshMessagingIcons (S1API#427).";
+                // MelonLoader's own PatchAll runs before OnInitializeMelon has set Core.Log.
+                if (Core.Log != null) Core.Log.Msg(line);
+                else MelonLoader.MelonLogger.Msg("[Personnel] " + line);
             }
             return !fixedInS1Api;
         }
