@@ -3,6 +3,13 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.0] - 2026-12-07
+
+### Added
+
+- Ready for game update 0.4.8 (also runs on 0.4.7).
+- Texts follow the game language: German, French, Spanish, Italian, Portuguese, Japanese and Chinese. `DooDesch/Language` in the preferences overrides it.
+
 ## [2.8.3] - 2026-12-04
 
 ### Fixed
