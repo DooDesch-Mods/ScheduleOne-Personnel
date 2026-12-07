@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using DooDesch.Localization;
 using MelonLoader;
 using Personnel.Model;
 using UnityEngine;
@@ -125,7 +126,7 @@ namespace Personnel.Spawn
                 }
                 try
                 {
-                    var module = Build(handler, type, kv.Value);
+                    var module = Build(handler, type, kv.Value, def.Owner);
                     handler.RuntimeModules.Insert(0, module);
                     mine.Add(module);
                     keys += kv.Value.Count;
@@ -139,7 +140,7 @@ namespace Personnel.Spawn
             if (mine.Count > 0) Core.Log?.Msg($"'{def.Id}': own lines set ({keys} key(s) in {mine.Count} module(s)).");
         }
 
-        private static S1DialogueModule Build(S1DialogueHandler handler, S1EDialogueModule type, List<(string Key, List<List<string>> Variants)> own)
+        private static S1DialogueModule Build(S1DialogueHandler handler, S1EDialogueModule type, List<(string Key, List<List<string>> Variants)> own, System.Reflection.Assembly owner)
         {
             // The module that answers today: the first of this type in the handler, else the database's fallback.
             S1DialogueModule current = null;
@@ -160,7 +161,12 @@ namespace Personnel.Spawn
             {
                 var chains = new Il2CppReferenceArray<S1DialogueChain>(o.Variants.Count);
                 for (int i = 0; i < o.Variants.Count; i++)
-                    chains[i] = new S1DialogueChain { Lines = new Il2CppStringArray(o.Variants[i].ToArray()) };
+                    {
+                        // A line a mod registered through the API is worded by that mod's own translations; pack lines stay as written.
+                        string[] lines = o.Variants[i].ToArray();
+                        if (owner != null) for (int l = 0; l < lines.Length; l++) lines[l] = L10n.TFor(owner, lines[l]);
+                        chains[i] = new S1DialogueChain { Lines = new Il2CppStringArray(lines) };
+                    }
                 entries.Add(new S1Entry { Key = o.Key, Chains = chains });
             }
             module.Entries = entries;

@@ -1,3 +1,4 @@
+using DooDesch.Localization;
 using MelonLoader;
 
 namespace Personnel.Config
@@ -22,19 +23,14 @@ namespace Personnel.Config
 
             _category = MelonPreferences.CreateCategory(CategoryId, "Personnel (Custom NPCs)");
 
-            _loadExamplePack = _category.CreateEntry("LoadExamplePack", false, "Load example NPC pack",
-                "OFF by default. When ON, Personnel drops a small example pack into " +
-                "UserData/Personnel/Packs/Examples on startup (if not already there) so you get a working " +
-                "manifest template to copy for your own pack. Requires a game restart.");
+            _loadExamplePack = _category.CreateEntry("LoadExamplePack", false, L10n.T("Load example NPC pack"),
+                L10n.T("OFF by default. When ON, Personnel drops a small example pack into UserData/Personnel/Packs/Examples on startup (if not already there) so you get a working manifest template to copy for your own pack. Requires a game restart."));
 
-            _enableAutoRegister = _category.CreateEntry("EnableAutoRegister", true, "Auto-register pack NPCs",
-                "ON by default. Packs that opt in (\"autoRegister\": true, or per-NPC \"spawn\": { \"auto\": true }) " +
-                "get their NPCs registered as real world NPCs without any consumer mod. Turn OFF as a kill switch " +
-                "if a pack misbehaves. Requires a game restart.");
+            _enableAutoRegister = _category.CreateEntry("EnableAutoRegister", true, L10n.T("Auto-register pack NPCs"),
+                L10n.T("ON by default. Packs that opt in (\"autoRegister\": true, or per-NPC \"spawn\": { \"auto\": true }) get their NPCs registered as real world NPCs without any consumer mod. Turn OFF as a kill switch if a pack misbehaves. Requires a game restart."));
 
-            _vaultUrl = _category.CreateEntry("VaultUrl", "", "NPC Vault address",
-                "Leave empty for https://personify.doomods.com. Only change it to point at a local test server. " +
-                "Requires a game restart.");
+            _vaultUrl = _category.CreateEntry("VaultUrl", "", L10n.T("NPC Vault address"),
+                L10n.T("Leave empty for https://personify.doomods.com. Only change it to point at a local test server. Requires a game restart."));
         }
 
         internal static bool LoadExamplePack => _loadExamplePack?.Value ?? false;

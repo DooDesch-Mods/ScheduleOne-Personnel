@@ -46,6 +46,10 @@ namespace Personnel.Cards
         public CardReadError Error;
         /// <summary>Readable reason when <see cref="Error"/> is not None.</summary>
         public string Message;
+        /// <summary>The English text of <see cref="Message"/> with {0}, {1} where values go, so a caller can translate it.</summary>
+        public string MessageKey;
+        /// <summary>The values for the placeholders in <see cref="MessageKey"/>.</summary>
+        public object[] MessageArgs;
         public CardContents Contents;
         /// <summary>Duplicate key over everything except meta.json, lowercase hex SHA-256.</summary>
         public string ContentHash;
@@ -134,7 +138,7 @@ namespace Personnel.Cards
             if (!CardPng.IsPng(png)) return Fail(CardReadError.NotPng, "This file is not a PNG image.");
             CardPng.Image img;
             try { img = CardPng.Decode(png); }
-            catch (Exception ex) { return Fail(CardReadError.NotPng, "The PNG could not be decoded: " + ex.Message); }
+            catch (Exception ex) { return Fail(CardReadError.NotPng, "The PNG could not be decoded: {0}", ex.Message); }
             return Read(img.Rgba, img.Width, img.Height);
         }
 
@@ -154,7 +158,7 @@ namespace Personnel.Cards
                 if (header[i] != Magic[i]) return Fail(CardReadError.NotACard, "This image has no NPC card data.");
 
             int version = header[4], bpc = header[5];
-            if (version > FormatVersion) return Fail(CardReadError.TooNew, $"This card uses format {version}; update Personnel to read it.");
+            if (version > FormatVersion) return Fail(CardReadError.TooNew, "This card uses format {0}; update Personnel to read it.", version);
             if (version < 1 || (bpc != 1 && bpc != 2)) return Fail(CardReadError.Damaged, "The card header is damaged.");
             uint length = ReadUInt(header, 6), crc = ReadUInt(header, 10);
             if (length == 0 || length > Capacity(width, height, bpc)) return Fail(CardReadError.Damaged, "The card header is damaged.");
@@ -171,7 +175,7 @@ namespace Personnel.Cards
 
             CardContents contents;
             try { contents = Unpack(body); }
-            catch (Exception ex) { return Fail(CardReadError.Invalid, "The card data is not valid: " + ex.Message); }
+            catch (Exception ex) { return Fail(CardReadError.Invalid, "The card data is not valid: {0}", ex.Message); }
 
             return new CardReadResult
             {
@@ -279,7 +283,8 @@ namespace Personnel.Cards
             return o.ToArray();
         }
 
-        private static CardReadResult Fail(CardReadError e, string message) => new CardReadResult { Error = e, Message = message };
+        private static CardReadResult Fail(CardReadError e, string message, params object[] args) =>
+            new CardReadResult { Error = e, Message = args.Length == 0 ? message : string.Format(message, args), MessageKey = message, MessageArgs = args };
 
         private static void WriteUInt(byte[] d, int o, uint v)
         {

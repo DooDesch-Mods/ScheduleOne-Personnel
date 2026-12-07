@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using DooDesch.Localization;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.Networking;
 using Il2CppScheduleOne.Persistence;
@@ -204,7 +205,7 @@ namespace Personnel.Content
                 LastResult = "client: same packs, other load order";
                 Core.Log?.Error($"[packs] NPC packs load in another order than on the host (host: {Names(hostPacks.Select(p => p.Name))}; " +
                                 $"ours: {Names(Loaded.Select(p => p.Name))}). NPCs and the items they hold desync.");
-                Queue("NPC packs load in another order than on the host", "Rename the pack folders the same as the host's.");
+                Queue(L10n.T("NPC packs load in another order than on the host"), L10n.T("Rename the pack folders the same as the host's."));
                 return;
             }
 
@@ -213,10 +214,10 @@ namespace Personnel.Content
                             $"different content {Names(changed)}. NPCs and the items they hold desync until both sides load the same packs.");
 
             var parts = new List<string>();
-            if (missing.Count > 0) parts.Add("Missing: " + Short(missing));
-            if (extra.Count > 0) parts.Add("Extra: " + Short(extra));
-            if (changed.Count > 0) parts.Add("Different: " + Short(changed));
-            Queue("NPC packs differ from the host", string.Join(". ", parts) + ".");
+            if (missing.Count > 0) parts.Add(L10n.T("Missing: {0}", Short(missing)));
+            if (extra.Count > 0) parts.Add(L10n.T("Extra: {0}", Short(extra)));
+            if (changed.Count > 0) parts.Add(L10n.T("Different: {0}", Short(changed)));
+            Queue(L10n.T("NPC packs differ from the host"), string.Join(". ", parts) + ".");
         }
 
         private static bool TryParse(string value, out List<Pack> packs)
@@ -438,7 +439,7 @@ namespace Personnel.Content
         private static string Short(List<string> names)
         {
             if (names.Count <= NoticeNamesShown) return string.Join(", ", names);
-            return string.Join(", ", names.Take(NoticeNamesShown)) + $" and {names.Count - NoticeNamesShown} more";
+            return string.Join(", ", names.Take(NoticeNamesShown)) + L10n.T(" and {0} more", names.Count - NoticeNamesShown);
         }
 
         /// <summary>FNV-1a over the ids in order, as 8 hex digits.</summary>

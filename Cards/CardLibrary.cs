@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using DooDesch.Localization;
 using MelonLoader.Utils;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -97,6 +98,23 @@ namespace Personnel.Cards
             return "townsfolk";
         }
 
+        // CardCodec has to stay free of MelonLoader, so its texts are listed here for the key list and translated when
+        // an import fails. A text with values arrives as pattern plus values (CardReadResult.MessageKey).
+        private static readonly string[] CodecTexts =
+        {
+            L10n.N("This file is not a PNG image."),
+            L10n.N("The PNG could not be decoded: {0}"),
+            L10n.N("This image is too small to be a card."),
+            L10n.N("This image has no NPC card data."),
+            L10n.N("This card uses format {0}; update Personnel to read it."),
+            L10n.N("The card header is damaged."),
+            L10n.N("This image lost its card data. It was probably compressed or converted; use the original PNG."),
+            L10n.N("The card data is not valid: {0}"),
+        };
+
+        private static string ReadMessage(CardReadResult read) =>
+            read.MessageKey == null ? read.Message : L10n.T(read.MessageKey, read.MessageArgs ?? new object[0]);
+
         /// <summary>Reads and installs a card PNG file.</summary>
         public static CardImportResult ImportFile(string path)
         {
@@ -105,7 +123,7 @@ namespace Personnel.Cards
             catch (Exception ex)
             {
                 Core.Log?.Warning($"Card import: could not read '{path}': {ex.Message}");
-                return new CardImportResult { Error = CardReadError.NotPng, Message = $"Could not read the file: {ex.Message}" };
+                return new CardImportResult { Error = CardReadError.NotPng, Message = L10n.T("Could not read the file: {0}", ex.Message) };
             }
             return Import(png, Path.GetFileName(path));
         }
@@ -121,7 +139,7 @@ namespace Personnel.Cards
             if (!read.Ok)
             {
                 Core.Log?.Warning($"Card import '{sourceName}': {read.Error} - {read.Message}");
-                return new CardImportResult { Error = read.Error, Message = read.Message };
+                return new CardImportResult { Error = read.Error, Message = ReadMessage(read) };
             }
 
             try
@@ -131,7 +149,7 @@ namespace Personnel.Cards
             catch (Exception ex)
             {
                 Core.Log?.Error($"Card import '{sourceName}' failed: {ex}");
-                return new CardImportResult { Error = CardReadError.Invalid, Message = "The card could not be installed: " + ex.Message };
+                return new CardImportResult { Error = CardReadError.Invalid, Message = L10n.T("The card could not be installed: {0}", ex.Message) };
             }
         }
 
@@ -179,7 +197,7 @@ namespace Personnel.Cards
                     return new CardImportResult
                     {
                         Ok = true, AlreadyInstalled = true, Code = have, Name = name, NpcId = "card_" + have,
-                        Message = $"{name} is already installed.",
+                        Message = L10n.T("{0} is already installed.", name),
                     };
                 }
             }
@@ -241,7 +259,7 @@ namespace Personnel.Cards
             return new CardImportResult
             {
                 Ok = true, Replaced = previous != null, Code = code, Name = name, NpcId = id,
-                Message = previous != null ? $"{name} was updated." : $"{name} was added.",
+                Message = previous != null ? L10n.T("{0} was updated.", name) : L10n.T("{0} was added.", name),
             };
         }
 

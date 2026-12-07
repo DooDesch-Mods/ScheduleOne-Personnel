@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using DooDesch.Localization;
 using MelonLoader.Utils;
 using Newtonsoft.Json.Linq;
 using Il2CppScheduleOne.DevUtilities;
@@ -193,7 +194,7 @@ namespace Personnel.Cards
                     }
                     if (cts.IsCancellationRequested) { Core.Log?.Msg("NPC Vault: connect cancelled."); return; }
                     Core.Log?.Warning("NPC Vault: the connect code expired before it was confirmed.");
-                    Post(() => onUpdate?.Invoke(new VaultConnectState { State = VaultConnectState.Phase.Expired, Message = "The code expired. Start again." }));
+                    Post(() => onUpdate?.Invoke(new VaultConnectState { State = VaultConnectState.Phase.Expired, Message = L10n.T("The code expired. Start again.") }));
                 }
                 catch (OperationCanceledException) when (cts.IsCancellationRequested)
                 {
@@ -276,7 +277,7 @@ namespace Personnel.Cards
             if (!IsConnected)
             {
                 Core.Log?.Warning("NPC Vault: upload refused, this game is not connected.");
-                done?.Invoke(new VaultUploadResult { Message = "Connect this game to NPC Vault first." });
+                done?.Invoke(new VaultUploadResult { Message = L10n.T("Connect this game to NPC Vault first.") });
                 return;
             }
             Task.Run(async () =>
@@ -296,7 +297,7 @@ namespace Personnel.Cards
                         result.Ok = true;
                         result.Code = o?.Value<string>("code");
                         result.Url = o?.Value<string>("url");
-                        result.Message = "Published.";
+                        result.Message = L10n.T("Published.");
                         Core.Log?.Msg($"NPC Vault: card published as {result.Code}.");
                     }
                     else if (res.StatusCode == HttpStatusCode.Conflict)
@@ -304,12 +305,12 @@ namespace Personnel.Cards
                         result.Duplicate = true;
                         result.Code = o?.Value<string>("code");
                         result.Url = BaseUrl + "/c/" + result.Code;
-                        result.Message = "This NPC is already on NPC Vault.";
+                        result.Message = L10n.T("This NPC is already on NPC Vault.");
                         Core.Log?.Msg($"NPC Vault: upload is a duplicate of {result.Code}.");
                     }
                     else
                     {
-                        result.Message = o?.Value<string>("message") ?? $"The vault answered {(int)res.StatusCode}.";
+                        result.Message = o?.Value<string>("message") ?? L10n.T("The vault answered {0}.", (int)res.StatusCode);
                         Core.Log?.Warning($"NPC Vault: upload refused ({(int)res.StatusCode}): {result.Message}");
                     }
                 }
@@ -364,8 +365,8 @@ namespace Personnel.Cards
                     Core.Log?.Warning($"NPC Vault: inbox ack for {code} answered {(int)ackStatus}: {ackBody}");
                 else Core.Log?.Msg($"NPC Vault: inbox item {id} ({code}) acknowledged.");
                 Post(() => Toast("NPC Vault", r.Ok
-                    ? (CardLibrary.PendingRestart && !r.AlreadyInstalled ? r.Message + " Restart to meet them." : r.Message)
-                    : "A sent card could not be installed."));
+                    ? (CardLibrary.PendingRestart && !r.AlreadyInstalled ? L10n.T("{0} Restart to meet them.", r.Message) : r.Message)
+                    : L10n.T("A sent card could not be installed.")));
             }
         }
 
@@ -374,7 +375,7 @@ namespace Personnel.Cards
             if (!CardLibrary.IsValidCode(code))
             {
                 Core.Log?.Warning($"NPC Vault: refused to download '{code}', not a card code.");
-                return new CardImportResult { Error = CardReadError.Invalid, Message = "Not a card code." };
+                return new CardImportResult { Error = CardReadError.Invalid, Message = L10n.T("Not a card code.") };
             }
             try
             {
@@ -383,7 +384,7 @@ namespace Personnel.Cards
                 if (!res.IsSuccessStatusCode)
                 {
                     Core.Log?.Warning($"NPC Vault: download of {code} answered {(int)res.StatusCode}.");
-                    return new CardImportResult { Error = CardReadError.NotPng, Message = $"The vault answered {(int)res.StatusCode} for card {code}." };
+                    return new CardImportResult { Error = CardReadError.NotPng, Message = L10n.T("The vault answered {0} for card {1}.", (int)res.StatusCode, code) };
                 }
                 byte[] png = await res.Content.ReadAsByteArrayAsync();
                 Core.Log?.Msg($"NPC Vault: downloaded card {code} ({png.Length / 1024} KB).");
@@ -441,7 +442,7 @@ namespace Personnel.Cards
 
         private static string Trim(string s) => s == null ? "" : s.Length > 200 ? s.Substring(0, 200) + "..." : s;
 
-        private static string Describe(Exception ex) => ex is TaskCanceledException ? "the vault did not answer in time" : ex.GetBaseException().Message;
+        private static string Describe(Exception ex) => ex is TaskCanceledException ? L10n.T("the vault did not answer in time") : ex.GetBaseException().Message;
 
         private static void RaiseConnectionChanged()
         {

@@ -61,7 +61,12 @@ namespace Personnel
         /// returns false. Leave <see cref="NpcDef.PackDir"/> null: a definition with a PackDir counts as pack-sourced and
         /// <see cref="Reload"/> drops it.
         /// </param>
-        public static bool Register(NpcDef def) => NpcRegistry.Add(def);
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static bool Register(NpcDef def)
+        {
+            if (def != null && def.Owner == null) def.Owner = System.Reflection.Assembly.GetCallingAssembly();
+            return NpcRegistry.Add(def);
+        }
 
         /// <summary>
         /// Realise a definition's appearance into a vanilla <see cref="AvatarSettings"/>. Registers any custom PNG
