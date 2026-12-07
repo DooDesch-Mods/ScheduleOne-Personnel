@@ -1,0 +1,9 @@
+# Names the shipped DLL may miss on game 0.4.8: only the 0.4.7 dialogue path names them,
+# and CustomLines.StartLegacy runs it only when GameCompat.Is048 is false.
+Il2CppScheduleOne.Dialogue.DialogueChain  # guarded by CustomLines.StartLegacy
+Il2CppScheduleOne.Dialogue.DialogueDatabase  # guarded by CustomLines.StartLegacy
+Il2CppScheduleOne.Dialogue.DialogueHandler::get_Database  # guarded by CustomLines.StartLegacy
+Il2CppScheduleOne.Dialogue.DialogueHandler::get_RuntimeModules  # guarded by CustomLines.StartLegacy
+Il2CppScheduleOne.Dialogue.DialogueHandler::set__Database_k__BackingField  # guarded by CustomLines.StartLegacy
+Il2CppScheduleOne.Dialogue.DialogueModule  # guarded by CustomLines.StartLegacy
+Il2CppScheduleOne.Dialogue.Entry  # guarded by CustomLines.StartLegacy

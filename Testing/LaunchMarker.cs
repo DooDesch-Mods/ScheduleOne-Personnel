@@ -147,7 +147,17 @@ namespace Personnel.Testing
             }
 
             Core.Log?.Msg($"launch: loading save {m.saveSlot} ('{info.OrganisationName}').");
-            try { LoadManager.Instance.StartGame(info, false, true); }
+            // 0.4.7: StartGame(info, allowLoadStacking, allowSaveBackup); 0.4.8: StartGame(info, useTugboat).
+            bool is048 = DooDesch.Compat.GameCompat.Is048;
+            var startGame = DooDesch.Compat.GameCompat.FindMethod(typeof(LoadManager), new[] { "StartGame" }, is048 ? 2 : 3,
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+            if (startGame == null)
+            {
+                Core.Log?.Error("launch: LoadManager.StartGame not found - staying in the menu.");
+                _running = false;
+                yield break;
+            }
+            try { startGame.Invoke(LoadManager.Instance, is048 ? new object[] { info, false } : new object[] { info, false, true }); }
             catch (Exception e)
             {
                 Core.Log?.Error($"launch: StartGame failed ({e.Message}).");

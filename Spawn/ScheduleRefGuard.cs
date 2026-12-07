@@ -107,11 +107,14 @@ namespace Personnel.Spawn
                 if (!_seatsByName.ContainsKey(s.gameObject.name)) _seatsByName[s.gameObject.name] = s;
             }
             foreach (NPCEnterableBuilding b in UnityEngine.Object.FindObjectsOfType<NPCEnterableBuilding>(true))
-                if (b != null && !string.IsNullOrEmpty(b.BuildingName))
+            {
+                string buildingName = BuildingNames.Of(b);
+                if (!string.IsNullOrEmpty(buildingName))
                 {
-                    _buildings.Add(b.BuildingName);
-                    if (!_buildingObjects.ContainsKey(b.BuildingName)) _buildingObjects[b.BuildingName] = b;
+                    _buildings.Add(buildingName);
+                    if (!_buildingObjects.ContainsKey(buildingName)) _buildingObjects[buildingName] = b;
                 }
+            }
 
             if (_seatPaths.Count == 0 || _buildings.Count == 0)
                 Core.Log?.Warning($"[schedule check] the scene lists {_seatPaths.Count} seat set(s) and {_buildings.Count} building(s); seat and building warnings below may be wrong.");
