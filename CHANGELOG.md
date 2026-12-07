@@ -3,6 +3,13 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.2] - 2026-12-07
+
+### Fixed
+
+- Locked pack dealers (NPC Vault, Personify) show their signing fee and cut when spoken to and can be hired.
+- Personnel's changes to the game no longer get applied twice.
+
 ## [2.9.1] - 2026-12-07
 
 ### Added
