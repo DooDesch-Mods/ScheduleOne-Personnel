@@ -16,6 +16,7 @@ namespace Personnel.Spawn
     /// and the Deal choice neither charges nor recruits. Dealers unlocked from the start skip that dialogue, which is
     /// why only locked ones were affected. The field is pointed at the dealer's own recruit dialogue here, and the
     /// fee and cut from the definition are written to the runtime dealer data so the dialogue shows the pack values.
+    /// Needed until ifBars/S1API#448 (https://github.com/ifBars/S1API/issues/448) is merged.
     /// </summary>
     internal static class DealerRecruitFix
     {
