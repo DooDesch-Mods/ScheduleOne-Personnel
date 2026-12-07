@@ -25,6 +25,17 @@
   <Import Project="$(MSBuildThisFileDirectory)Workspace/build/ModVersion.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/ModVersion.props')" />
 
 
+  <!-- DooDesch.Compat.GameCompat: reaches game members that exist in only one of 0.4.7 and 0.4.8. AFTER the
+       Workspace removal above, or CI strips the linked file again. -->
+  <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/GameCompat.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/GameCompat.props')" />
+
+  <!-- The 0.4.7 dialogue path names types that the 0.4.8 reference assemblies no longer have. A build against those
+       references (path contains lib048, or GameRefs048=true) compiles a placeholder for it instead. -->
+  <PropertyGroup Condition="'$(GameRefs048)' == 'true' Or $(WorkspaceLibPath.Contains('lib048'))">
+    <DefineConstants>$(DefineConstants);GAMEREFS048</DefineConstants>
+  </PropertyGroup>
+
   <!-- Shared avatar bone-distortion helper (namespace DooDesch.AvatarKit), linked source. Imported AFTER the
        Workspace glob-removal above so the one linked file it adds survives it (in CI the Workspace subfolder path
        Workspace/avatar/... would otherwise be stripped by the removal). Dual-path so it resolves both locally

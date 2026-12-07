@@ -27,7 +27,7 @@ namespace Personnel.Spawn
 
                 stay.gameObject.SetActive(false);
                 dropped++;
-                Core.Log?.Warning($"'{npcId}' schedule action 'stayInBuilding' at {stay.StartTime:D4}: '{building.BuildingName}' has no door an NPC can use - skipped.");
+                Core.Log?.Warning($"'{npcId}' schedule action 'stayInBuilding' at {stay.StartTime:D4}: '{BuildingNames.Of(building)}' has no door an NPC can use - skipped.");
             }
             Core.Log?.Msg($"'{npcId}': {checkedSteps} stay-in-building step(s) checked for a usable door, {dropped} skipped.");
         }

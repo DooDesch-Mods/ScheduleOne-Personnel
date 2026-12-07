@@ -425,7 +425,7 @@ namespace Personnel
             poi.SetNPC(npc);
             // The prefab's label text is the placeholder "PoI Main Text"; vanilla sets its own markers' text
             // (Dealer: SetMainText(FullName + "\n(Dealer)")), so the name is set here before the UI is built.
-            string name = npc.FullName;
+            string name = DooDesch.Compat.GameCompat.NpcFullName(npc);
             if (string.IsNullOrWhiteSpace(name))
             {
                 name = npc.ID;
