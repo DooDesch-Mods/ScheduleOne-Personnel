@@ -19,6 +19,10 @@ namespace Personnel.Model
         /// <summary>Originating pack name (or "API"); used for logging and the stable unique key.</summary>
         public string Source;
 
+        /// <summary>The mod that registered the definition through <see cref="API.Register"/>; its translations word the
+        /// dialogue lines. Null for pack NPCs, whose lines are used as written.</summary>
+        internal System.Reflection.Assembly Owner;
+
         /// <summary>Absolute pack folder, used to resolve custom-layer PNGs. Null for API-registered defs.</summary>
         public string PackDir;
 

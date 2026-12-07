@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DooDesch.Localization;
 using Newtonsoft.Json.Linq;
 
 namespace Personnel.Cards
@@ -52,7 +53,7 @@ namespace Personnel.Cards
         {
             CardReadResult r = CardCodec.Read(png);
             if (!r.Ok)
-                return new JObject { ["ok"] = false, ["error"] = r.Error.ToString(), ["message"] = r.Message }.ToString();
+                return new JObject { ["ok"] = false, ["error"] = r.Error.ToString(), ["message"] = r.MessageKey == null ? r.Message : L10n.T(r.MessageKey, r.MessageArgs ?? new object[0]) }.ToString();
             var layers = new JObject();
             foreach (var kv in r.Contents.Layers) layers[kv.Key] = Convert.ToBase64String(kv.Value);
             return new JObject

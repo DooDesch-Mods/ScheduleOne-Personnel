@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using DooDesch.Compat;
+using DooDesch.Localization;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes;
 using Personnel.Model;
@@ -117,7 +118,8 @@ namespace Personnel.Spawn
                 foreach (var variant in e.Variants)
                 {
                     // A 0.4.7 variant could be several messages in a row; a 0.4.8 variant is one text.
-                    string text = ConvertPlaceholders(key, string.Join(" ", variant));
+                    // A line a mod registered through the API is worded by that mod's own translations; pack lines stay as written.
+                    string text = ConvertPlaceholders(key, string.Join(" ", variant.ConvertAll(m => def.Owner != null ? L10n.TFor(def.Owner, m) : m)));
                     if (!string.IsNullOrWhiteSpace(text)) texts.Add(text);
                     if (variant.Count > 1 && WarnedKeys.Add(def.Id + "|" + key))
                         Core.Log?.Warning($"'{def.Id}': line '{legacy}' has variants with several messages - game 0.4.8 sends one text per variant, so each is joined with a space.");
