@@ -142,6 +142,7 @@ namespace Personnel
             }
 
             Personnel.Spawn.CustomLines.Apply(gameObject, def);
+            Spawn.DealerRecruitFix.Apply(gameObject, def);
 
             try { Spawn.ConnectionUnlockGuard.Watch(gameObject, def); }
             catch (Exception ex) { Core.Log?.Error($"'{def.Id}': queueing the connection check failed ({ex.Message})."); }
