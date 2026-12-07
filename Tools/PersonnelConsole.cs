@@ -105,6 +105,7 @@ namespace Personnel.Tools
                         break;
                     case "replace": ReplaceProbe.Run(Arg(p, 2), Arg(p, 3), Arg(p, 4)); break;
                     case "map": MapProbe.Run(Arg(p, 2)); break;
+                    case "knock": Spawn.SummonMenuScroll.Probe(Arg(p, 2), Arg(p, 3), Log); break;
                     case "restart":
                         if (int.TryParse(Arg(p, 2), out int slot) && Testing.LaunchMarker.Write(slot, Arg(p, 3)))
                             Testing.LaunchMarker.RestartGame();
