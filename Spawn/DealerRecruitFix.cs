@@ -63,7 +63,7 @@ namespace Personnel.Spawn
                     controller._recruitConversation.Pointer == data.RecruitDialogue.Pointer;
                 if (!linked) controller._recruitConversation = data.RecruitDialogue;
 
-                Core.Log?.Msg($"[dealer] '{def.Id}' ({dealer.FullName}): signing fee {data.SigningFee:0}, cut {data.SalesCutPercentage:0.##}, " +
+                Core.Log?.Msg($"[dealer] '{def.Id}' ({DooDesch.Compat.GameCompat.NpcFullName(dealer)}): signing fee {data.SigningFee:0}, cut {data.SalesCutPercentage:0.##}, " +
                     $"recruit dialogue {(linked ? "already linked" : "linked to the dealer controller")}.");
             }
             catch (Exception ex)
