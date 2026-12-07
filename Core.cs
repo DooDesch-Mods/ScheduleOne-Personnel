@@ -35,10 +35,7 @@ namespace Personnel
             if (Preferences.EnableAutoRegister)
                 Spawn.DynamicNpcTypeFactory.EmitAutoRegisteredTypes(NpcRegistry.AllDefs);
 
-            // Authoring commands ("personnel pos" and friends). A failed patch costs the console bridge, not
-            // the library, so the roster still loads either way.
-            try { HarmonyInstance.PatchAll(); }
-            catch (System.Exception e) { Log.Warning("Console commands unavailable: " + e.Message); }
+            // No PatchAll here: MelonLoader already patches this assembly on load, a second call doubles every patch.
 
             Cards.VaultClient.Initialize();
 
