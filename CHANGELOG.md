@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.3] - 2026-12-07
+
+### Fixed
+
+- Knocking on a door lists every resident, not only the first five. Past ten the list scrolls.
+
 ## [2.9.2] - 2026-12-07
 
 ### Fixed
