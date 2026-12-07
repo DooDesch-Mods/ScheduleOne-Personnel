@@ -49,7 +49,7 @@ namespace Personnel.Spawn
                     {
                         NPCEnterableBuilding b = ScheduleRefGuard.FindBuilding(a.Building);
                         Transform door = DoorAccessPoint(b, a.DoorIndex);
-                        if (door != null) { source = $"schedule step 'stayInBuilding' at {at} (door of '{b.BuildingName}')"; return door.position; }
+                        if (door != null) { source = $"schedule step 'stayInBuilding' at {at} (door of '{BuildingNames.Of(b)}')"; return door.position; }
                         break;
                     }
                     case "sit":

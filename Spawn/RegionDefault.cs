@@ -42,7 +42,7 @@ namespace Personnel.Spawn
             foreach (NPCEvent_StayInBuilding stay in npc.GetComponentsInChildren<NPCEvent_StayInBuilding>(true))
             {
                 if (stay == null || !stay.gameObject.activeSelf || stay.Building == null) continue;
-                source = $"building '{stay.Building.BuildingName}'";
+                source = $"building '{BuildingNames.Of(stay.Building)}'";
                 return stay.Building.transform.position;
             }
             source = null;

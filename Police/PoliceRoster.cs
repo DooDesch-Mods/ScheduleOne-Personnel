@@ -201,9 +201,8 @@ namespace Personnel.Police
             BasicInfo info = data.GetOriginalData().BasicInfo;
             SplitName(def.DisplayName, out string first, out string last);
             info.ID = npcId;
-            info.FirstName = first;
-            info.HasLastName = last.Length > 0;
-            info.LastName = last;
+            if (DooDesch.Compat.GameCompat.Is048) OfficerNames.Register(npcId, first, last);
+            else SetPlainNames(info, first, last);
             officer._defaultNPCData = data;
 
             officer.BakedGUID = GuidFor(npcId).ToString();
@@ -211,6 +210,16 @@ namespace Personnel.Police
 
             Core.Log?.Msg($"Police: template for '{def.Id}' as '{first} {last}', {orphans} avatar object(s) of the source removed.");
             return clone;
+        }
+
+        // Game 0.4.7 holds an officer's name as plain strings in BasicInfo; 0.4.8 has no such members. Called on 0.4.7
+        // only, by name, so the dll names none of them directly.
+        private static void SetPlainNames(BasicInfo info, string first, string last)
+        {
+            bool ok = DooDesch.Compat.GameCompat.Set(info, first, "FirstName")
+                & DooDesch.Compat.GameCompat.Set(info, last.Length > 0, "HasLastName")
+                & DooDesch.Compat.GameCompat.Set(info, last, "LastName");
+            if (!ok) Core.Log?.Error($"Police: the name of '{info.ID}' could not be set.");
         }
 
         private static IEnumerator SpawnWhenReady(int generation)
