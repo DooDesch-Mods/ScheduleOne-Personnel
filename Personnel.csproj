@@ -18,6 +18,7 @@
 
   <!-- DooDesch.Localization.L10n as linked source plus embedded Localization/*.json; after the Workspace Remove above. -->
   <Import Project="$(MSBuildThisFileDirectory)../Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)../Workspace/build/L10n.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)Workspace/build/L10n.props" Condition="Exists('$(MSBuildThisFileDirectory)Workspace/build/L10n.props')" />
 
   <!-- Generates DooDesch.ModVersion.Current from this project's own version property, so MelonInfo carries the
        released version and cannot drift out of it. MUST come after the Workspace Remove so CI keeps the file. -->

@@ -3,7 +3,7 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [2.9.0] - 2026-12-07
+## [2.9.1] - 2026-12-07
 
 ### Added
 
