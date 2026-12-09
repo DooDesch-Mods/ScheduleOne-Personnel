@@ -14,9 +14,9 @@ namespace Personnel.Spawn
     /// RunLocally. A pack dealer is loaded before its NetworkObject is spawned, so FishNet drops that call with only the
     /// warning "Cannot complete action because client is not active" and the dealer starts the session with 0.
     /// For a pack dealer that is not client-initialized yet, this prefix writes the value locally through the RPC body
-    /// and sends it again once the dealer is server-initialized, unless the dealer holds cash by then.
-    /// Belongs in S1API: https://github.com/ifBars/S1API/pull/450. The patch switches itself off when the loaded
-    /// S1API has that fix; remove it once an S1API release carries it.
+    /// and sends it again once the dealer is client-initialized (SetCash is dropped before that), unless the dealer holds cash by then.
+    /// Belongs in S1API: branch fix/dealer-cash-prespawn on DooDesch-Mods/S1API, proposed upstream to ifBars/S1API.
+    /// The patch switches itself off when the loaded S1API has that fix; remove it once an S1API release carries it.
     /// </summary>
     [HarmonyPatch(typeof(S1Dealer), nameof(S1Dealer.SetCash))]
     internal static class DealerCashRestore
@@ -75,8 +75,13 @@ namespace Personnel.Spawn
             }
             catch (Exception e)
             {
-                Core.Log?.Error($"Dealer cash restore: writing cash {cash:0.##} for '{id}' failed ({e.GetType().Name}: {e.Message}).");
-                return true;
+                // The RPC body sets the synced value first, then refreshes the collect-cash dialogue, which throws
+                // before spawn. The send after spawn refreshes the dialogue.
+                float current = SafeCash(__instance);
+                if (Math.Abs(current - cash) < EmptyCash)
+                    Core.Log?.Msg($"Dealer cash restore: '{id}' cash {cash:0.##} written before spawn; the dialogue refresh threw ({e.GetType().Name}) and runs after spawn.");
+                else
+                    Core.Log?.Warning($"Dealer cash restore: writing cash {cash:0.##} for '{id}' before spawn failed ({e.GetType().Name}: {e.Message}); cash is {current:0.##} until the send after spawn.");
             }
 
             if (cash < EmptyCash)
@@ -84,15 +89,35 @@ namespace Personnel.Spawn
                 Core.Log?.Msg($"Dealer cash restore: '{id}' not spawned yet, cash {cash:0.##} written locally.");
                 return false;
             }
+            if (!Pending.Add(id))
+            {
+                Core.Log?.Msg($"Dealer cash restore: '{id}' not spawned yet, cash {cash:0.##} written locally; a send after spawn is already queued.");
+                return false;
+            }
             Core.Log?.Msg($"Dealer cash restore: '{id}' not spawned yet, cash {cash:0.##} written locally; sending it again after spawn.");
             MelonCoroutines.Start(ReapplyAfterSpawn(__instance, cash, id));
             return false;
         }
 
+        /// <summary>Dealers with a queued send after spawn, so repeated pre-spawn calls queue only one.</summary>
+        private static readonly System.Collections.Generic.HashSet<string> Pending = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+
         private static IEnumerator ReapplyAfterSpawn(S1Dealer dealer, float saved, string id)
         {
+            try
+            {
+                var inner = SendAfterSpawn(dealer, saved, id);
+                while (inner.MoveNext()) yield return inner.Current;
+            }
+            finally { Pending.Remove(id); }
+        }
+
+        // Waits for client initialization: SetCash's RPC writer drops the call until then, also on a dealer that is
+        // already server-initialized.
+        private static IEnumerator SendAfterSpawn(S1Dealer dealer, float saved, string id)
+        {
             float deadline = Time.realtimeSinceStartup + SpawnWaitSeconds;
-            while (dealer != null && !dealer.IsServerInitialized && Time.realtimeSinceStartup < deadline)
+            while (dealer != null && !dealer.IsClientInitialized && Time.realtimeSinceStartup < deadline)
                 yield return null;
 
             if (dealer == null)
@@ -100,26 +125,34 @@ namespace Personnel.Spawn
                 Core.Log?.Warning($"Dealer cash restore: '{id}' was destroyed before its cash could be sent after spawn.");
                 yield break;
             }
-            if (!dealer.IsServerInitialized)
+            if (!dealer.IsClientInitialized)
             {
-                Core.Log?.Warning($"Dealer cash restore: '{id}' was not server-initialized within {SpawnWaitSeconds:0} s; cash {saved:0.##} stays local only.");
+                Core.Log?.Warning($"Dealer cash restore: '{id}' was not client-initialized within {SpawnWaitSeconds:0} s; cash {saved:0.##} stays local only.");
                 yield break;
             }
 
-            float current = dealer.Cash;
-            if (current >= EmptyCash)
-            {
-                Core.Log?.Msg($"Dealer cash restore: '{id}' spawned with cash {current:0.##}; saved cash {saved:0.##} kept.");
-                yield break;
-            }
+            // Cash the dealer holds by then (the local write or earnings) is sent as it is, which also refreshes the
+            // collect-cash dialogue; an empty dealer gets the saved value.
+            float current = SafeCash(dealer);
+            float send = current >= EmptyCash ? current : saved;
             try
             {
-                dealer.SetCash(saved);
-                Core.Log?.Msg($"Dealer cash restore: '{id}' cash {saved:0.##} sent again after spawn.");
+                dealer.SetCash(send);
+                Core.Log?.Msg($"Dealer cash restore: '{id}' spawned with cash {current:0.##}; sent {send:0.##} (saved {saved:0.##}).");
             }
             catch (Exception e)
             {
-                Core.Log?.Error($"Dealer cash restore: sending cash {saved:0.##} for '{id}' after spawn failed ({e.GetType().Name}: {e.Message}).");
+                Core.Log?.Error($"Dealer cash restore: sending cash {send:0.##} for '{id}' after spawn failed ({e.GetType().Name}: {e.Message}).");
+            }
+        }
+
+        private static float SafeCash(S1Dealer dealer)
+        {
+            try { return dealer.Cash; }
+            catch (Exception e)
+            {
+                Core.Log?.Warning($"Dealer cash restore: reading the dealer cash failed ({e.GetType().Name}: {e.Message}).");
+                return -1f;
             }
         }
     }

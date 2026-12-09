@@ -85,7 +85,10 @@ function SaveAndReload {
 }
 
 function Round([string]$label, [double]$amount, [bool]$expectKept) {
-    $set = Dealer $ProbeId 'cash' ([string]$amount)
+    # SetCash is a server RPC without RunLocally: the value lands a tick later, so read it back separately.
+    Dealer $ProbeId 'cash' ([string]$amount) | Out-Null
+    Start-Sleep -Seconds 1
+    $set = Dealer $ProbeId 'dump'
     Report "$label cash set before the save" ([math]::Abs((CashOf $set) - $amount) -lt 0.01) "line: $set"
     $loadLog = SaveAndReload
     $warnings = @(($loadLog -split "`r?`n") | Where-Object { $_ -match 'Cannot complete action because client is not active' }).Count
@@ -127,9 +130,10 @@ if (-not $NoStart) {
     & pwsh -NoProfile -File $session @sessionArgs
     if ($LASTEXITCODE -ne 0) { throw "session.ps1 failed (exit $LASTEXITCODE)" }
     if ($S1ApiDll) {
-        Bridge 'quit_game' | Out-Null
         $exe = Join-Path $gameRoot 'Schedule I.exe'
+        Get-Process | Where-Object { $_.Path -eq $exe } | ForEach-Object { Write-Host "  stopping pid $($_.Id)"; Stop-Process -Id $_.Id -Force }
         for ($i = 0; $i -lt 60 -and (Get-Process | Where-Object { $_.Path -eq $exe }); $i++) { Start-Sleep -Seconds 1 }
+        Start-Sleep -Seconds 2
         $target = Join-Path $gameRoot 'Mods\S1API.Il2Cpp.MelonLoader.dll'
         Copy-Item -LiteralPath $S1ApiDll -Destination $target -Force
         Write-Host "  copied $S1ApiDll -> $target (SHA256 $((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash))"
@@ -149,14 +153,19 @@ Report 'probe dealer spawned and recruited' ("$d" -match 'recruited=True') "line
 if ($Repro -and -not $stopgapOff) {
     Dealer 'stopgap' 'off' | Out-Null
     $r = Round 'stopgap off:' 1234 $false
-    Report 'stopgap off: FishNet dropped SetCash during the load' ($r.Warnings -gt 0) 'no "Cannot complete action" warning in the load'
+    # FishNet's own "Cannot complete action" warning is filtered by the game's network log level; the stopgap's
+    # pass-through line shows that SetCash ran before spawn instead.
+    Report 'stopgap off: SetCash ran before spawn during the load' ((($r.Lines) -join "`n") -match 'before spawn passed through') 'no pass-through line in the load'
     Dealer 'stopgap' 'on' | Out-Null
 }
 
 $amount = if ($stopgapOff) { 3456 } else { 2345 }
 $r = Round 'fix:' $amount $true
-$expect = if ($stopgapOff) { '\[NPCPatches\] Dealer .* cash .* written locally' } else { 'Dealer cash restore: .* written locally' }
-Report 'fix: restore before spawn logged' ((($r.Lines) -join "`n") -match $expect) "no line matching '$expect'"
+$prefix = if ($stopgapOff) { '\[NPCPatches\] Dealer' } else { 'Dealer cash restore:' }
+$text = ($r.Lines) -join "`n"
+Report 'fix: local write before spawn logged' ($text -match "$prefix.*written (locally|before spawn)") "no '$prefix ... written' line"
+Report 'fix: send after spawn logged' ($text -match "$prefix.*spawned with cash .*sent $amount") "no '$prefix ... sent $amount' line"
+Report 'fix: no failed write or send' (-not ($text -match 'failed')) 'a failed line was logged'
 
 foreach ($n in @('Mods\Personnel.dll', 'Mods\S1API.Il2Cpp.MelonLoader.dll')) {
     $f = Join-Path $gameRoot $n
