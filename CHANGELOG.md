@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.4] - 2026-12-09
+
+### Fixed
+
+- The game no longer crashes on startup with some other mods installed.
+
 ## [2.9.3] - 2026-12-07
 
 ### Fixed
