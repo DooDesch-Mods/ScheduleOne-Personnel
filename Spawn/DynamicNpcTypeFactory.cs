@@ -161,14 +161,31 @@ namespace Personnel.Spawn
             takenTypeNames = new HashSet<string>(StringComparer.Ordinal);
             MethodInfo defIdGetter = BaseDefIdGetter();
 
+            int scanned = 0, skipped = 0;
             foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
             {
-                if (asm.IsDynamic && asm.GetName().Name == AssemblyName) continue;
+                if (!CanDeriveFromS1Api(asm))
+                {
+                    skipped++;
+                    continue;
+                }
 
                 Type[] types;
                 try { types = asm.GetTypes(); }
-                catch (ReflectionTypeLoadException ex) { types = ex.Types; }
-                catch { continue; }
+                catch (ReflectionTypeLoadException ex)
+                {
+                    // The loadable part of a half-broken assembly still counts.
+                    types = ex.Types ?? Type.EmptyTypes;
+                    Core.Log?.Warning($"auto-register: assembly '{SafeName(asm)}' only partly loads " +
+                                      $"({ex.LoaderExceptions?.Length ?? 0} type(s) failed) - scanning the rest.");
+                }
+                catch (Exception ex)
+                {
+                    Core.Log?.Warning($"auto-register: assembly '{SafeName(asm)}' could not be scanned " +
+                                      $"({ex.GetType().Name}: {ex.Message}) - skipped.");
+                    continue;
+                }
+                scanned++;
 
                 foreach (Type t in types)
                 {
@@ -190,6 +207,52 @@ namespace Personnel.Spawn
                     }
                 }
             }
+
+            Core.Log?.Msg($"auto-register: scanned {scanned} assembl(ies) that reference S1API, skipped {skipped} others.");
         }
+
+        /// <summary>
+        /// Only a mod assembly that references S1API can hold an S1API NPC subclass. Everything else (the
+        /// runtime, Unity, the Il2Cpp interop proxies, MelonLoader, Harmony, dynamic assemblies) is never
+        /// enumerated: <see cref="Assembly.GetTypes"/> on those resolves every type in the assembly and can
+        /// take the whole process down in a modded game, while <see cref="Assembly.GetReferencedAssemblies"/>
+        /// reads metadata only.
+        /// </summary>
+        private static bool CanDeriveFromS1Api(Assembly asm)
+        {
+            try
+            {
+                if (asm.IsDynamic) return false;
+
+                string name = asm.GetName().Name ?? string.Empty;
+                // S1API itself holds the vanilla NPC wrappers whose simple names must stay unique.
+                if (name.StartsWith("S1API", StringComparison.Ordinal)) return true;
+                foreach (string prefix in NonConsumerPrefixes)
+                    if (name.StartsWith(prefix, StringComparison.Ordinal)) return false;
+
+                foreach (AssemblyName reference in asm.GetReferencedAssemblies())
+                    if (reference.Name != null && reference.Name.StartsWith("S1API", StringComparison.Ordinal))
+                        return true;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Core.Log?.Warning($"auto-register: could not read the references of '{SafeName(asm)}' " +
+                                  $"({ex.GetType().Name}: {ex.Message}) - not scanned.");
+                return false;
+            }
+        }
+
+        private static string SafeName(Assembly asm)
+        {
+            try { return asm.GetName().Name; }
+            catch { return "<unnamed>"; }
+        }
+
+        private static readonly string[] NonConsumerPrefixes =
+        {
+            "System", "mscorlib", "netstandard", "Microsoft", "Mono.", "Unity", "Il2Cpp", "Assembly-CSharp",
+            "MelonLoader", "0Harmony", "Harmony", "Newtonsoft", "Personnel.Generated",
+        };
     }
 }
