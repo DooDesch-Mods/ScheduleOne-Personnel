@@ -15,7 +15,7 @@ namespace Personnel.Spawn
     /// warning "Cannot complete action because client is not active" and the dealer starts the session with 0.
     /// For a pack dealer that is not client-initialized yet, this prefix writes the value locally through the RPC body
     /// and sends it again once the dealer is client-initialized (SetCash is dropped before that), unless the dealer holds cash by then.
-    /// Belongs in S1API: branch fix/dealer-cash-prespawn on DooDesch-Mods/S1API, proposed upstream to ifBars/S1API.
+    /// Belongs in S1API: https://github.com/ifBars/S1API/pull/459 (issue https://github.com/ifBars/S1API/issues/458).
     /// The patch switches itself off when the loaded S1API has that fix; remove it once an S1API release carries it.
     /// </summary>
     [HarmonyPatch(typeof(S1Dealer), nameof(S1Dealer.SetCash))]
