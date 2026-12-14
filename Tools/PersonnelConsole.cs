@@ -98,6 +98,7 @@ namespace Personnel.Tools
                     case "rel": RelationProbe.Run(Arg(p, 2), Arg(p, 3)); break;
                     case "line": RelationProbe.Line(Arg(p, 2), Arg(p, 3), Arg(p, 4)); break;
                     case "supplier": SupplierProbe.Run(Arg(p, 2), Arg(p, 3), Arg(p, 4), Arg(p, 5)); break;
+                    case "dealer": DealerProbe.Run(Arg(p, 2), Arg(p, 3), Arg(p, 4)); break;
                     case "police":
                         if (Arg(p, 2) == "dispatch") Police.PoliceRoster.Dispatch(Log);
                         else if (Arg(p, 2) == "pursue") Police.PoliceRoster.Pursue(Log);
