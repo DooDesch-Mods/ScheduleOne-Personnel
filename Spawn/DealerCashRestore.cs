@@ -32,7 +32,19 @@ namespace Personnel.Spawn
         private static bool Prepare()
         {
             // S1API's fix adds this policy type and restores the cash itself without a dropped RPC.
-            bool fixedInS1Api = AccessTools.TypeByName("S1API.Internal.Entities.DealerCashRestorePolicy") != null;
+            // The lookup must stay silent: Harmony's AccessTools.TypeByName logs a warning for a missing type,
+            // and mod health checks report that warning as a broken mod.
+            bool fixedInS1Api;
+            try
+            {
+                fixedInS1Api = typeof(S1API.Entities.NPC).Assembly
+                    .GetType("S1API.Internal.Entities.DealerCashRestorePolicy", false) != null;
+            }
+            catch (Exception e)
+            {
+                MelonLogger.Warning($"[Personnel] Dealer cash restore: S1API probe failed ({e.GetType().Name}: {e.Message}); assuming no S1API fix.");
+                fixedInS1Api = false;
+            }
             if (!_preparedLogged)
             {
                 _preparedLogged = true;
