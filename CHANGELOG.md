@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.6] - 2026-12-17
+
+### Fixed
+
+- Mod health checks no longer report Personnel as broken.
+
 ## [2.9.5] - 2026-12-14
 
 ### Fixed
