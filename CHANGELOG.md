@@ -3,6 +3,16 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.7] - 2026-12-17
+
+### Fixed
+
+- NPCs from a pack that sets no region now join the region of the people they know, so their lines show on the Contacts map.
+
+### Changed
+
+- The log warns when a pack connects two NPCs in different regions. The Contacts map draws no line for those.
+
 ## [2.9.6] - 2026-12-17
 
 ### Fixed
