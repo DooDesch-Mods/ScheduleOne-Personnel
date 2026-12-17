@@ -176,6 +176,9 @@ namespace Personnel
                 catch (Exception ex) { Core.Log?.Error($"'{def.Id}': applying weapon and hostile failed ({ex.Message})."); }
             }
 
+            try { Spawn.RegionLinkGuard.Watch(gameObject, def); }
+            catch (Exception ex) { Core.Log?.Error($"'{def.Id}': queueing the region link check failed ({ex.Message})."); }
+
             if (IsPhysical)
             {
                 try { Spawn.SpawnPlacement.Apply(this, def); }

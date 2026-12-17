@@ -17,7 +17,9 @@ namespace Personnel.Tools
     {
         internal static void Run(string filter, string action)
         {
-            if (string.IsNullOrWhiteSpace(filter)) { Log("usage: personnel rel <id> [dump|unlock|direct|save]"); return; }
+            if (string.Equals(filter, "all", StringComparison.OrdinalIgnoreCase)) { DumpAll(); return; }
+            if (string.Equals(filter, "lines", StringComparison.OrdinalIgnoreCase)) { DumpLines(); return; }
+            if (string.IsNullOrWhiteSpace(filter)) { Log("usage: personnel rel <id|all> [dump|unlock|direct|save]"); return; }
             S1NPC npc = FindExact(filter) ?? CustomerProbe.Find(filter, out _);
             if (npc == null) { Log($"rel: no live NPC matches '{filter}'."); return; }
 
@@ -57,6 +59,89 @@ namespace Personnel.Tools
             }
             catch (Exception e) { inString = "ERR(" + e.GetType().Name + ": " + e.Message + ")"; }
             Log($"rel save {npc.ID}: inRegistry={inRegistry} class={native} shouldSave={should} shouldSaveRelation={rel} saveData={data} inSaveString={inString}");
+        }
+
+        /// <summary>
+        /// <c>personnel rel all</c>: one line per live NPC with region, unlock state and the number of connections in
+        /// each direction, so NPCs that the contacts map draws without a line stand out (conns=0 listedBy=0).
+        /// </summary>
+        private static void DumpAll()
+        {
+            int total = 0, lonely = 0;
+            foreach (var npc in Il2CppScheduleOne.NPCs.NPCManager.NPCRegistry)
+            {
+                if (npc == null) continue;
+                total++;
+                int conns = 0, listedBy = 0;
+                try { var l = npc.RelationData?.Connections; for (int i = 0; l != null && i < l.Count; i++) if (l[i] != null) conns++; }
+                catch (Exception e) { Log($"rel all: reading connections of {npc.ID} threw {e.GetType().Name}"); }
+                foreach (var other in Il2CppScheduleOne.NPCs.NPCManager.NPCRegistry)
+                {
+                    try
+                    {
+                        var l = other?.RelationData?.Connections;
+                        for (int i = 0; l != null && i < l.Count; i++)
+                            if (l[i] != null && l[i].ID == npc.ID) { listedBy++; break; }
+                    }
+                    catch (Exception e) { Log($"rel all: reading connections of {other?.ID} threw {e.GetType().Name}"); }
+                }
+                bool alone = conns == 0 && listedBy == 0;
+                if (alone) lonely++;
+                Log($"relall {npc.ID} region={CustomerProbe.Safe(() => npc.Region)} unlocked={CustomerProbe.Safe(() => npc.RelationData.Unlocked)} conns={conns} listedBy={listedBy}{(alone ? " ALONE" : "")}");
+            }
+            Log($"relall done: {total} NPCs, {lonely} without any connection.");
+        }
+
+        /// <summary>
+        /// <c>personnel rel lines</c>: compares what the Contacts map draws with the NPCs' connection lists. Every circle
+        /// whose NPC has a connection in its own region but no drawn line is logged as NOLINE, every circle whose NPC has
+        /// no connection at all as NOCONN.
+        /// </summary>
+        private static void DumpLines()
+        {
+            var app = UnityEngine.Object.FindObjectOfType<Il2CppScheduleOne.UI.Phone.ContactsApp.ContactsApp>(true);
+            if (app == null) { Log("rel lines: no ContactsApp in the scene."); return; }
+
+            var lineNames = new System.Collections.Generic.List<string>();
+            var containers = new System.Collections.Generic.List<UnityEngine.RectTransform>();
+            if (app.ConnectionsContainer != null) containers.Add(app.ConnectionsContainer);
+            foreach (var ui in app.RegionUIs)
+                if (ui?.ConnectionsContainer != null && !containers.Contains(ui.ConnectionsContainer)) containers.Add(ui.ConnectionsContainer);
+            foreach (var c in containers)
+                for (int i = 0; i < c.childCount; i++)
+                {
+                    string n = c.GetChild(i).name;
+                    if (n.Contains(" -> ")) lineNames.Add(n);
+                }
+
+            var circles = UnityEngine.Object.FindObjectsOfType<Il2CppScheduleOne.UI.Relations.RelationCircle>(true);
+            int noLine = 0, noConn = 0;
+            foreach (var circle in circles)
+            {
+                var npc = circle.AssignedNPC;
+                if (npc == null) { Log($"rel lines: circle '{circle.name}' has no NPC assigned."); continue; }
+                string id = npc.ID;
+                int expected = 0;
+                try
+                {
+                    var l = npc.RelationData?.Connections;
+                    for (int i = 0; l != null && i < l.Count; i++)
+                        if (l[i] != null && l[i].Region == npc.Region) expected++;
+                }
+                catch (Exception e) { Log($"rel lines: reading connections of {id} threw {e.GetType().Name}"); }
+                int drawn = 0;
+                foreach (string n in lineNames)
+                {
+                    int sep = n.IndexOf(" -> ", StringComparison.Ordinal);
+                    if (n.Substring(0, sep) == id || n.Substring(sep + 4) == id) drawn++;
+                }
+                string tag = expected == 0 ? "NOCONN" : drawn == 0 ? "NOLINE" : "ok";
+                if (tag == "NOCONN") noConn++;
+                if (tag == "NOLINE") noLine++;
+                if (tag != "ok")
+                    Log($"rellines {id} region={CustomerProbe.Safe(() => npc.Region)} unlocked={CustomerProbe.Safe(() => npc.RelationData.Unlocked)} expected={expected} drawn={drawn} {tag}");
+            }
+            Log($"rellines done: {circles.Length} circles, {lineNames.Count} lines, {noConn} without any connection, {noLine} with connections but no drawn line.");
         }
 
         private static void Dump(S1NPC npc)

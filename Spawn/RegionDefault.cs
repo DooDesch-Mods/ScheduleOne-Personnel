@@ -2,6 +2,7 @@ using System;
 using Il2CppScheduleOne.DevUtilities;
 using Il2CppScheduleOne.NPCs.Schedules;
 using Personnel.Model;
+using Personnel.Util;
 using UnityEngine;
 using GameMap = Il2CppScheduleOne.Map.Map;
 
@@ -23,7 +24,9 @@ namespace Personnel.Spawn
             Vector3? point = HomePoint(npc, def, out source);
             if (point == null)
             {
-                Core.Log?.Msg($"'{def.Id}': no spawn.region and no position in spawn or schedule - the region stays at the game's default.");
+                S1API.Map.Region? linked = FromConnections(def);
+                if (linked != null) return linked;
+                Core.Log?.Msg($"'{def.Id}': no spawn.region, no position in spawn or schedule and no connection with a known region - the region stays at the game's default.");
                 return null;
             }
             if (!Singleton<GameMap>.InstanceExists)
@@ -34,6 +37,55 @@ namespace Personnel.Spawn
             var region = (S1API.Map.Region)(int)Singleton<GameMap>.Instance.GetRegionFromPosition(point.Value);
             Core.Log?.Msg($"'{def.Id}': no spawn.region - region {region} taken from the {source} at {point.Value}.");
             return region;
+        }
+
+        /// <summary>
+        /// The most common region among the NPC's connections, or null when none of them has a known region. The Contacts
+        /// map only draws a line between two NPCs of the same region, so an NPC with no region of its own joins the
+        /// region of the people it knows. A connection counts with its pack's spawn.region or, for a game NPC, its live
+        /// region. Ties go to the lower region value so the result does not depend on list order.
+        /// </summary>
+        internal static S1API.Map.Region? FromConnections(NpcDef def)
+        {
+            var ids = def?.Relationships?.Connections;
+            if (ids == null || ids.Count == 0) return null;
+            var counts = new System.Collections.Generic.Dictionary<S1API.Map.Region, int>();
+            foreach (string raw in ids)
+            {
+                S1API.Map.Region? r = RegionOf(raw?.Trim());
+                if (r == null) continue;
+                counts[r.Value] = counts.TryGetValue(r.Value, out int n) ? n + 1 : 1;
+            }
+            if (counts.Count == 0) return null;
+            S1API.Map.Region best = default;
+            int bestCount = 0;
+            foreach (var kv in counts)
+            {
+                if (kv.Value > bestCount || (kv.Value == bestCount && (int)kv.Key < (int)best)) { best = kv.Key; bestCount = kv.Value; }
+            }
+            Core.Log?.Msg($"'{def.Id}': no spawn.region and no position - region {best} taken from {bestCount} of its {ids.Count} connection(s).");
+            return best;
+        }
+
+        /// <summary>The region of a connection id: a pack NPC with a spawn.region, else the live game NPC, else null.</summary>
+        internal static S1API.Map.Region? RegionOf(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (Registration.NpcRegistry.TryGet(id, out NpcDef other))
+            {
+                if (!string.IsNullOrWhiteSpace(other.Spawn?.Region) && Parse.TryParseEnum(other.Spawn.Region, out S1API.Map.Region r)) return r;
+                return null;
+            }
+            try
+            {
+                var npc = Il2CppScheduleOne.NPCs.NPCManager.GetNPC(id);
+                return npc == null ? (S1API.Map.Region?)null : (S1API.Map.Region)(int)npc.Region;
+            }
+            catch (Exception e)
+            {
+                Core.Log?.Warning($"looking up the region of '{id}' failed ({e.GetType().Name}: {e.Message}).");
+                return null;
+            }
         }
 
         private static Vector3? HomePoint(GameObject npc, NpcDef def, out string source)
