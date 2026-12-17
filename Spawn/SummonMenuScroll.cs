@@ -216,7 +216,7 @@ namespace Personnel.Spawn
             bool scrolls = full > cap + 1f;
             _viewLayout.preferredHeight = view;
             _viewLayout.minHeight = view;
-            var vp = (RectTransform)_scroll.transform;
+            var vp = _scroll.viewport;
             if (Mathf.Approximately(vp.anchorMin.y, vp.anchorMax.y)) vp.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, view);
             if (_panel != null && _panelHeight > 1f) _panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _panelHeight + (view - _vanillaHeight));
             // The bar sits beside the rows, not over their names.
