@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.8] - 2026-12-17
+
+### Fixed
+
+- The knock menu sizes and scrolls again when a building has many residents. It threw an error on every open.
+
 ## [2.9.7] - 2026-12-17
 
 ### Fixed
