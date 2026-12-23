@@ -99,6 +99,38 @@ namespace Personnel.Spawn
             _nextSummaryAt = now + SummaryIntervalSeconds;
         }
 
+        // A walk the game could not finish is logged once per NPC and destination, so a player's log names the NPC and
+        // the two places behind a flood of navigation errors. The cap keeps a broken pack from filling the log itself.
+        private const int MaxFailedWalkLines = 40;
+        private static readonly HashSet<string> ReportedWalks = new HashSet<string>();
+
+        [HarmonyPatch(typeof(Il2CppScheduleOne.NPCs.Schedules.NPCSignal_WalkToLocation),
+            nameof(Il2CppScheduleOne.NPCs.Schedules.NPCSignal_WalkToLocation.WalkCallback))]
+        private static class FailedWalkPatch
+        {
+            private static void Prefix(Il2CppScheduleOne.NPCs.Schedules.NPCSignal_WalkToLocation __instance, NPCMovement.WalkResult result)
+            {
+                try
+                {
+                    if (result != NPCMovement.WalkResult.Failed || __instance == null || !__instance.IsActive) return;
+                    NPC npc = __instance.npc;
+                    if (npc == null || npc.Movement == null) return;
+                    if (!Watched.TryGetValue(npc.Movement.GetInstanceID(), out string id)) return;
+                    if (ReportedWalks.Count >= MaxFailedWalkLines) return;
+                    Vector3 from = npc.Movement.FootPosition;
+                    Vector3 to = __instance.Destination != null ? __instance.Destination.position : Vector3.zero;
+                    string line = $"'{id}' cannot walk from ({from.x:F1}, {from.y:F1}, {from.z:F1}) to ({to.x:F1}, {to.y:F1}, {to.z:F1})";
+                    if (!ReportedWalks.Add($"{id} {to.x:F1} {to.y:F1} {to.z:F1}")) return;
+                    Core.Log?.Warning(line + ". Check this NPC's schedule in the pack.");
+                    if (ReportedWalks.Count == MaxFailedWalkLines) Core.Log?.Warning("Further failed walks are not logged this session.");
+                }
+                catch (Exception ex)
+                {
+                    Core.Log?.Error($"Failed walk report failed ({ex.Message}).");
+                }
+            }
+        }
+
 #if DEBUG
         private static readonly Dictionary<string, int> PassedPerNpc = new Dictionary<string, int>();
 
