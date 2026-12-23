@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.9] - 2026-12-23
+
+### Added
+
+- The log now names the NPC that cannot reach its destination, where it stands and where it wants to go.
+
 ## [2.9.8] - 2026-12-17
 
 ### Fixed
