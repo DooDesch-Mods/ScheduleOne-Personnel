@@ -197,16 +197,16 @@ under `Personnel_01_Main`.
 Packs are parsed into plain definitions at startup (no Unity objects). When a consumer first uses a
 definition, Personnel maps it onto S1API's avatar-settings builder; custom PNG layers are loaded into
 textures, put on a clone of a built-in tattoo of the same kind, and registered in the game's avatar
-object library under the layer path - so the game's own pipeline renders, saves and networks them like
+object library under the layer path - so the game's own pipeline renders them like
 built-in layers.
 Full NPCs ride entirely on S1API's prefab/networking machinery via `PersonnelNpc`.
 
 ## Compatibility
 
 - IL2CPP build only (current Steam public branch).
-- **Multiplayer:** NPCs spawned via S1API follow S1API's networking. Custom PNG layers are referenced
-  by resource-path string - clients need Personnel and the same pack to render them; others simply
-  don't show that layer (no desync, no crash).
+- **Multiplayer:** NPCs spawned via S1API follow S1API's networking. Every player's game builds
+  the look, custom PNG layers included, from its own copy of the pack, so all players need the same packs.
+  With different packs, NPCs and the items they hold break on the joining player.
 
 ## Use as a dependency
 
