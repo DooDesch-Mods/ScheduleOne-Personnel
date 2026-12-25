@@ -14,7 +14,7 @@
 ![S1API](https://img.shields.io/badge/S1API-required-orange)
 [![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de) [![Polyfill](https://polyfill.doomods.com/badge/personnel.svg)](https://polyfill.doomods.com/mod/personnel)
 
-[![MLVScan Personnel.dll](https://mlvscan.com/attestations/att_qvj-84eYpNJQx6cB-NAG8Yws/badge.svg)](https://mlvscan.com/attestations/att_qvj-84eYpNJQx6cB-NAG8Yws)
+[![MLVScan Personnel.dll](https://mlvscan.com/attestations/att_9uKGxMgF7YIsLs6t6XFmSMtk/badge.svg)](https://mlvscan.com/attestations/att_9uKGxMgF7YIsLs6t6XFmSMtk)
 
 ![A pack NPC next to the car he drove across town](https://raw.githubusercontent.com/DooDesch-Mods/ScheduleOne-Personnel/main/docs/img/header.jpg)
 
