@@ -3,6 +3,12 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.10] - 2026-12-25
+
+### Fixed
+
+- Game 0.4.8: mod checkers no longer list Personnel as broken.
+
 ## [2.9.9] - 2026-12-23
 
 ### Added
