@@ -3,6 +3,13 @@
 All notable changes to Personnel are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [2.9.11] - 2026-12-28
+
+### Fixed
+
+- NPCs visit the Cafe (now The Butter Box) and Chemical Plant A (now Koyama Chemical Company) again on game 0.4.8 and later.
+- Dealers from packs say their own greeting before you hire them. They used to say "Hello boss".
+
 ## [2.9.10] - 2026-12-25
 
 ### Fixed
