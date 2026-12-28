@@ -17,5 +17,8 @@ namespace Personnel.Spawn
             if (string.IsNullOrEmpty(name) && GameCompat.Is048) name = GameCompat.Get<string>(building, "Name");
             return name ?? string.Empty;
         }
+
+        /// <summary>The name the running game uses for a building a pack names (see <see cref="RenamedBuildings"/>).</summary>
+        internal static string ForGame(string packName) => RenamedBuildings.ForGame(packName, GameCompat.Is048);
     }
 }

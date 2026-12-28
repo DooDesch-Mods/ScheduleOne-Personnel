@@ -9,7 +9,7 @@ using S1NPC = Il2CppScheduleOne.NPCs.NPC;
 namespace Personnel.Tools
 {
     /// <summary>
-    /// Debug-only console probe for Personnel customer NPCs: <c>personnel cust &lt;id-filter&gt; [bring|dump|checks|offer|done|deal|hand|talk|net|sample|sampleopen|choose|screen|guarantee|stock|lock|lockregion|unlockregion|close|request|convo]</c>.
+    /// Debug-only console probe for Personnel customer NPCs: <c>personnel cust &lt;id-filter&gt; [bring|dump|checks|offer|done|deal|hand|talk|inside|net|sample|sampleopen|choose|screen|guarantee|stock|lock|lockregion|unlockregion|close|request|convo]</c>.
     /// <c>bring</c> warps the NPC next to the local player, <c>dump</c> (default) logs the customer and behaviour
     /// state the vanilla sale flow depends on, so a stuck sale can be read from the log instead of a screen.
     /// </summary>
@@ -17,7 +17,7 @@ namespace Personnel.Tools
     {
         internal static void Run(string filter, string action)
         {
-            if (string.IsNullOrWhiteSpace(filter)) { Log("usage: personnel cust <id-filter> [bring|dump|checks|offer|done|deal|hand|talk|net|sample|sampleopen|choose|screen|guarantee|stock|lock|lockregion|unlockregion|close|request|convo]"); return; }
+            if (string.IsNullOrWhiteSpace(filter)) { Log("usage: personnel cust <id-filter> [bring|dump|checks|offer|done|deal|hand|talk|inside|net|sample|sampleopen|choose|screen|guarantee|stock|lock|lockregion|unlockregion|close|request|convo]"); return; }
             S1NPC npc = Find(filter, out string id);
             if (npc == null) { Log($"cust: no live NPC matches '{filter}'."); return; }
 
@@ -32,6 +32,7 @@ namespace Personnel.Tools
                 case "convo": Convo(npc, id); break;
                 case "hand": Hand(npc, id); break;
                 case "talk": Talk(npc, id); break;
+                case "inside": Log($"cust inside {id}: building='{Safe(() => npc.CurrentBuilding != null ? Spawn.BuildingNames.Of(npc.CurrentBuilding) : "none")}'"); break;
                 case "net": Net(npc, id); break;
                 case "watch": Watch(npc, id); break;
                 case "rearm": Rearm(npc, id); break;
@@ -283,7 +284,8 @@ namespace Personnel.Tools
         {
             var dc = npc.DialogueHandler?.GetComponent<Il2CppScheduleOne.Dialogue.DialogueController>();
             if (dc == null) { Log($"cust talk {id}: DialogueController MISSING"); return; }
-            var sb = new StringBuilder($"cust talk {id}: canStart={Safe(() => dc.CanStartDialogue())} choices:");
+            var sb = new StringBuilder($"cust talk {id}: canStart={Safe(() => dc.CanStartDialogue())} " +
+                $"greeting='{Safe(() => dc.GetActiveGreeting(out _, out _))}' choices:");
             try
             {
                 var choices = dc.GetActiveChoices();

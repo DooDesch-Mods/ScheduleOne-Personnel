@@ -359,7 +359,7 @@ namespace Personnel
                 }
                 if (de.Cut.HasValue) d.WithCut(de.Cut.Value);
                 if (de.SigningFee.HasValue) d.WithSigningFee(de.SigningFee.Value);
-                if (!string.IsNullOrWhiteSpace(de.Home)) d.WithHomeName(de.Home);
+                if (!string.IsNullOrWhiteSpace(de.Home)) d.WithHomeName(Spawn.BuildingNames.ForGame(de.Home));
                 if (!string.IsNullOrWhiteSpace(de.CompletedDealsVariable)) d.WithCompletedDealsVariable(de.CompletedDealsVariable);
                 if (de.AllowInsufficientQuality.HasValue) d.AllowInsufficientQuality(de.AllowInsufficientQuality.Value);
                 if (de.AllowExcessQuality.HasValue) d.AllowExcessQuality(de.AllowExcessQuality.Value);

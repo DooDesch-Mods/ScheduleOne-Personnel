@@ -53,6 +53,7 @@ namespace Personnel.Spawn
                     Core.Log?.Warning($"'{def.Id}': dealer recruit fix skipped - no dealer dialogue controller on the NPC.");
                     return;
                 }
+                DropEmployeeGreeting(controller, def.Id);
                 if (data.RecruitDialogue == null)
                 {
                     Core.Log?.Warning($"'{def.Id}': dealer has no recruit dialogue - fee placeholders will not be filled.");
@@ -70,6 +71,34 @@ namespace Personnel.Spawn
             {
                 Core.Log?.Error($"'{def.Id}': applying the dealer fee and recruit dialogue failed ({ex.GetType().Name}: {ex.Message}).");
             }
+        }
+
+        /// <summary>
+        /// Removes the greeting a custom dealer inherits on game 0.4.8 and later. S1API builds the dealer from the
+        /// game's employee prefab and keeps that prefab's active greeting override, so the dealer says "Hello boss"
+        /// before he is hired, and the pack's own greeting and the hired-dealer greeting never show.
+        /// Only the prefab's override is a localized text; the game and mods add theirs as plain text.
+        /// Needed until ifBars/S1API#557 (https://github.com/ifBars/S1API/issues/557), item 4, is fixed.
+        /// </summary>
+        private static void DropEmployeeGreeting(DialogueController_Dealer controller, string id)
+        {
+            if (!DooDesch.Compat.GameCompat.Is048) return;
+            var greetings = controller.GreetingOverrides;
+            if (greetings == null)
+            {
+                Core.Log?.Warning($"[dealer] '{id}': no greeting list on the dialogue controller - employee greeting not checked.");
+                return;
+            }
+
+            int removed = 0;
+            for (int i = greetings.Count - 1; i >= 0; i--)
+            {
+                var greeting = greetings[i];
+                if (greeting == null || !(DooDesch.Compat.GameCompat.Call(greeting, new[] { "IsLocalized" }) is true)) continue;
+                greetings.RemoveAt(i);
+                removed++;
+            }
+            Core.Log?.Msg($"[dealer] '{id}': {removed} inherited employee greeting(s) removed, {greetings.Count} greeting override(s) left.");
         }
     }
 }
