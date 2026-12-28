@@ -12,6 +12,9 @@ param(
     [Parameter(Mandatory)] [string]$Slot,
     [switch]$NoStart,
     [switch]$KeepPack,
+    # More checkouts to build and catalog mods to add, so another check can use the same game start.
+    [string[]]$Build = @(),
+    [string[]]$Mods = @(),
     [int]$Save = 5,
     [int]$WalkTimeoutSeconds = 60
 )
@@ -63,7 +66,8 @@ try {
 "@
         Set-Content -LiteralPath (Join-Path $dir 'manifest.json') -Value $json -Encoding utf8
         Write-Host "wrote probe pack $dir"
-        & pwsh -NoProfile -File $session -Slot $Slot -Build (Split-Path $repo -Leaf) -Mods Personnel -Save $Save -NoApp
+        $builds = (@(Split-Path $repo -Leaf) + $Build) -join ','
+        & pwsh -NoProfile -File $session -Slot $Slot -Build $builds -Mods ((@('Personnel') + $Mods) -join ',') -Save $Save -NoApp
         if ($LASTEXITCODE -ne 0) { throw "session.ps1 failed (exit $LASTEXITCODE)" }
     }
 
