@@ -43,7 +43,7 @@ namespace Personnel.Spawn
                 else if (type == "stayinbuilding")
                 {
                     checkedSteps++;
-                    if (string.IsNullOrWhiteSpace(a.Building) || _buildings.Contains(a.Building.Trim())) continue;
+                    if (string.IsNullOrWhiteSpace(a.Building) || _buildings.Contains(BuildingNames.ForGame(a.Building))) continue;
                     missing++;
                     Core.Log?.Warning($"'{def.Id}' ({def.DisplayName}) schedule action 'stayInBuilding' at {At(a)}: building '{a.Building}' is not in the scene - the NPC skips this step.");
                 }
@@ -68,7 +68,7 @@ namespace Personnel.Spawn
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
             Refresh();
-            return _buildingObjects.TryGetValue(name.Trim(), out NPCEnterableBuilding b) ? b : null;
+            return _buildingObjects.TryGetValue(BuildingNames.ForGame(name), out NPCEnterableBuilding b) ? b : null;
         }
 
         private static AvatarSeatSet FindSeatSetCached(string path, string name)

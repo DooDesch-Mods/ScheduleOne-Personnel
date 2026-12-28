@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="../../Cards/CardPng.cs" Link="Cards/CardPng.cs" />
     <Compile Include="../../Cards/CardCodec.cs" Link="Cards/CardCodec.cs" />
+    <Compile Include="../../Spawn/RenamedBuildings.cs" Link="Spawn/RenamedBuildings.cs" />
   </ItemGroup>
 
 </Project>

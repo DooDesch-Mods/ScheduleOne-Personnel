@@ -54,7 +54,10 @@ namespace Personnel.Spawn
                 {
                     if (string.IsNullOrWhiteSpace(a.Building)) return Fail(def, a, "needs 'building'");
                     if (a.Time < 0) return Fail(def, a, "needs 'time'");
-                    var s = new StayInBuildingSpec { BuildingName = a.Building, StartTime = a.Time, Name = a.Name };
+                    string building = BuildingNames.ForGame(a.Building);
+                    if (!string.Equals(building, a.Building.Trim(), StringComparison.OrdinalIgnoreCase))
+                        Core.Log?.Msg($"'{def.Id}' schedule action 'stayInBuilding' at {a.Time:D4}: '{a.Building}' is called '{building}' in this game version.");
+                    var s = new StayInBuildingSpec { BuildingName = building, StartTime = a.Time, Name = a.Name };
                     if (a.DurationMinutes.HasValue) s.DurationMinutes = a.DurationMinutes.Value;
                     if (a.DoorIndex.HasValue) s.DoorIndex = a.DoorIndex.Value;
                     return s;

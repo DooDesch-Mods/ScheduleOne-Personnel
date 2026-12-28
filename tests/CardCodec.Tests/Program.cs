@@ -19,7 +19,7 @@ internal static class Program
         string mode = args.Length > 0 ? args[0] : "unit";
         switch (mode)
         {
-            case "unit": Unit(); break;
+            case "unit": Unit(); Buildings(); break;
             case "write": WriteSamples(args[1]); break;
             case "check": Check(args[1]); break;
             default: Console.Error.WriteLine($"unknown mode '{mode}'"); return 2;
@@ -69,6 +69,16 @@ internal static class Program
         };
         if (layerKb > 0) c.Layers["tattoo_arm.png"] = Noise(layerKb * 1024, 11);
         return c;
+    }
+
+    private static void Buildings()
+    {
+        string ForGame(string name, bool is048) => Personnel.Spawn.RenamedBuildings.ForGame(name, is048);
+        Expect(ForGame("Cafe", true) == "The Butter Box" && ForGame("Cafe", false) == "Cafe", "Cafe is The Butter Box since 0.4.8");
+        Expect(ForGame(" chemical plant a ", true) == "Koyama Chemical Company", "an old name matches without case and outer spaces");
+        Expect(ForGame("Koyama Chemical Company", false) == "Chemical Plant A" && ForGame("Koyama Chemical Company", true) == "Koyama Chemical Company", "a 0.4.8 name works on 0.4.7");
+        Expect(ForGame("Boutique Store", true) == "Bleuball's Boutique", "Boutique Store is Bleuball's Boutique since 0.4.8");
+        Expect(ForGame("Corner Store", true) == "Corner Store" && ForGame(null, true) == null && ForGame("", true) == "", "other names stay");
     }
 
     private static void Unit()
