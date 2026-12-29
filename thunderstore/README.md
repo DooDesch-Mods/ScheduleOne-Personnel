@@ -2,6 +2,8 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/personnel](https://support.doodesch.de/personnel).
 
+> 🕕 **Updates on Thunderstore:** To avoid flooding Thunderstore with small releases, I upload there at most once a day, so it can be a bit behind. If you want the newest version right away, get it from [Nexus Mods](https://www.nexusmods.com/schedule1/mods/2275) or [GitHub](https://github.com/DooDesch-Mods/ScheduleOne-Personnel/releases/latest).
+
 📖 **API documentation:** [docs.doodesch.de/mods/personnel/api/](https://docs.doodesch.de/mods/personnel/api/)
 
 > **The NPC framework for Schedule I.** NPC packs are plain folders - spawn points, daily schedules,
