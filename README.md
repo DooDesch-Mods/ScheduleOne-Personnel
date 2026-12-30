@@ -210,6 +210,21 @@ Full NPCs ride entirely on S1API's prefab/networking machinery via `PersonnelNpc
   the look, custom PNG layers included, from its own copy of the pack, so all players need the same packs.
   With different packs, NPCs and the items they hold break on the joining player.
 
+## Build it yourself
+
+You need Windows, the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), and Schedule I with MelonLoader and
+this mod's requirements installed. Start the game once with them, then run this in an empty folder:
+
+```powershell
+git clone https://github.com/DooDesch-Mods/ScheduleOne-Stash Stash
+git clone https://github.com/DooDesch-Mods/ScheduleOne-Personnel
+powershell -ExecutionPolicy Bypass -File Stash/tools/copy-game-libs.ps1 -GameRoot "C:\Program Files (x86)\Steam\steamapps\common\Schedule I"
+dotnet build ScheduleOne-Personnel -c Release
+```
+
+The DLL is in `ScheduleOne-Personnel/bin/Release/net6.0/`. [Stash](https://github.com/DooDesch-Mods/ScheduleOne-Stash) holds the build files my mods share, and the
+script copies the DLLs you need out of your own game. Pull requests are welcome.
+
 ## Use as a dependency
 
 If your mod needs what Personnel provides, use Personnel as a dependency instead of copying its code.
